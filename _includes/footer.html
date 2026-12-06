@@ -1,0 +1,12 @@
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© {{ 'now' | date: '%Y' }} {{ site.author }}</span>
+    <span class="links">
+      {% if site.github %}<a href="https://github.com/{{ site.github }}">github</a>{% endif %}
+      {% if site.linkedin %}<a href="https://linkedin.com/in/{{ site.linkedin }}">linkedin</a>{% endif %}
+      {% if site.twitter %}<a href="https://twitter.com/{{ site.twitter }}">twitter</a>{% endif %}
+      {% if site.email %}<a href="mailto:{{ site.email }}">email</a>{% endif %}
+      <a href="{{ '/feed.xml' | relative_url }}">rss</a>
+    </span>
+  </div>
+</footer>

@@ -1,0 +1,29 @@
+# ---- Site settings (edit these) ----
+title: "your-handle"
+tagline: "Offensive security → detection & defense"
+description: "Notes on pentesting, purple teaming and detection engineering."
+author: "Your Name"
+url: "https://YOUR-USERNAME.github.io"   # use your real GitHub username
+baseurl: ""                              # keep empty for a user site (username.github.io)
+
+# Social links (leave blank to hide)
+github: "YOUR-USERNAME"
+linkedin: ""
+twitter: ""
+email: ""
+
+# Top navigation
+nav:
+  - { title: "Posts", url: "/" }
+  - { title: "Tags",  url: "/tags/" }
+  - { title: "About", url: "/about/" }
+
+# ---- Build settings (no need to touch) ----
+markdown: kramdown
+highlighter: rouge
+permalink: /:year/:month/:title/
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+exclude: [README.md, Gemfile, Gemfile.lock, vendor]

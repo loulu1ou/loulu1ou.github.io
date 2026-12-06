@@ -15,4 +15,3 @@ validating controls, and building defensive tooling.
 - Threat hunting and incident response
 - Security automation
 
-*Edit this page in `about.md`.*

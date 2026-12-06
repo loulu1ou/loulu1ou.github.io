@@ -1,13 +1,12 @@
-# ---- Site settings (edit these) ----
-title: "your-handle"
+title: "Just a blog"
 tagline: "Offensive security → detection & defense"
 description: "Notes on pentesting, purple teaming and detection engineering."
-author: "Your Name"
-url: "https://YOUR-USERNAME.github.io"   # use your real GitHub username
+author: "loulu1oue"
+url: "https://loulu1ou.github.io"   # use your real GitHub username
 baseurl: ""                              # keep empty for a user site (username.github.io)
 
 # Social links (leave blank to hide)
-github: "YOUR-USERNAME"
+github: "loulu1ou"
 linkedin: ""
 twitter: ""
 email: ""

@@ -1,7 +1,7 @@
 title: "Just a blog"
 tagline: "Offensive security → detection & defense"
 description: "Notes on pentesting, purple teaming and detection engineering."
-author: "loulu1oue"
+author: "loulu1ou"
 url: "https://loulu1ou.github.io"   # use your real GitHub username
 baseurl: ""                              # keep empty for a user site (username.github.io)
 

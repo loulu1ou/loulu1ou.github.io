@@ -31,10 +31,9 @@ FEEDS = [
     ("CISA advisories", "https://www.cisa.gov/cybersecurity-advisories/all.xml"),
     ("watchTowr Labs", "https://labs.watchtowr.com/rss/"),
     ("Rapid7", "https://www.rapid7.com/blog/rss/"),
-    ("Horizon3.ai", "https://horizon3.ai/feed/"),
     ("ProjectDiscovery", "https://blog.projectdiscovery.io/rss/"),
     ("GreyNoise", "https://www.greynoise.io/blog/rss.xml"),
-    ("r/netsec", "https://www.reddit.com/r/netsec/.rss"),
+    ("Hacker News (security)", "https://hnrss.org/newest?q=CVE+OR+exploit+OR+vulnerability&points=20"),
 ]
 CVE_RE = re.compile(r"CVE-\d{4}-\d{4,7}", re.I)
 NOW = dt.datetime.now(dt.timezone.utc)
@@ -241,9 +240,11 @@ def load_news(since):
     with cf.ThreadPoolExecutor(10) as ex:
         for name, got, err in ex.map(one, FEEDS):
             if err:
-                errors.setdefault("news", []).append(f"{name}: {err}")
+                errors.setdefault("news_feeds", []).append(f"{name}: {err}")
             else:
                 items.extend(got)
+    if not items and errors.get("news_feeds"):
+        errors["news"] = errors["news_feeds"]
     items.sort(key=lambda x: x["time"] or "", reverse=True)
     return items
 

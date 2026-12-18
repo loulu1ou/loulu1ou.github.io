@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Threat intel portal</title>
+<meta name="claude:search" content="A threat intelligence portal that ranks the vulnerabilities that matter right now, combining the CISA KEV catalog, newly published CVEs, CISA exploitation flags and fresh GitHub proof-of-concept repos. People search and filter trending CVEs, browse recent KEV additions, new PoC repos and the latest high severity CVEs. Black and white with a mint accent, like a vulnerability feed or CVE tracker dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mute:light-dark(#5c5c5c,#a3a3a3);--line:light-dark(#e4e4e4,#262626);--mint:#b8f5d0;--field:light-dark(#b8f5d0,#0b0b0b);--fink:light-dark(#0b0b0b,#b8f5d0);--soft:light-dark(#f5f5f5,#161616);--hot:light-dark(#c4122f,#ff6b7f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+a{color:inherit}code{overflow-wrap:anywhere}.scroll{overflow-x:auto}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;padding-block:14px}
+header b{font-family:"Space Grotesk";font-size:18px}
+header span{color:var(--mute);font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);border-bottom:1px solid var(--line)}
+.field{background:var(--field);color:var(--fink);padding:36px max(20px,calc((100vw - 1240px)/2 + 20px));padding-right:32px}
+.field small{font-size:14px;opacity:.8}
+.field h1{font-size:clamp(30px,3.4vw,42px);margin:10px 0 14px}
+.field p{margin:0 0 18px;max-width:60ch}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.figs div{border-top:2px solid currentColor;padding-top:8px}
+.figs .big{font-size:clamp(28px,3.4vw,40px);display:block}
+.figs span{font-size:13px}
+.chart{padding:36px 20px 28px 32px;padding-right:max(20px,calc((100vw - 1240px)/2 + 20px));display:flex;flex-direction:column}
+.chart h2{font-size:20px;margin-bottom:4px}
+.chart p{margin:0 0 16px;color:var(--mute);font-size:14px}
+.bars{flex:1;min-height:180px;display:flex;align-items:flex-end;gap:3px;border-bottom:1px solid var(--ink)}
+.bars i{flex:1;background:var(--ink);min-height:2px;position:relative}
+.bars i:hover{background:var(--hot)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;text-decoration:none;padding:12px 14px;min-height:44px;font-weight:500;color:var(--mute);border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:18px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px}
+input[type=search]{flex:1 1 260px}
+label.chk{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px}
+label.chk input{min-height:auto;width:18px;height:18px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.count{color:var(--mute);font-size:14px;margin-left:auto}
+.list{list-style:none;margin:0;padding:0 0 40px}
+.row{border-top:1px solid var(--line)}
+.row>button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:4px 14px;padding:14px 4px;align-items:start}
+.row>button:focus-visible{outline:3px solid var(--hot)}
+.rk{font-family:"Space Grotesk";font-size:20px;color:var(--mute)}
+.id{font-family:"Space Grotesk";font-weight:700;font-size:17px}
+.prod{color:var(--mute);font-size:14px}
+.ttl{display:block;margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.tag.k{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tag.x{color:var(--hot);border-color:var(--hot)}
+.tag.m{background:var(--mint);color:#0b0b0b;border-color:#0b0b0b}
+.cv{text-align:right;font-family:"Space Grotesk";font-weight:700;font-size:20px}
+.cv small{display:block;font:500 12px Inter;color:var(--mute)}
+.meter{height:4px;background:var(--soft);margin-top:8px;max-width:220px;margin-left:auto}
+.meter i{display:block;height:100%;background:var(--ink)}
+.det{padding:0 4px 18px calc(2.2em + 18px);display:none}
+.row.open .det{display:block}
+.det p{margin:0 0 10px;max-width:75ch}
+.det ul{margin:0 0 10px;padding-left:18px}
+.det .links{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px}
+.warn{background:var(--soft);border-left:4px solid var(--hot);padding:12px 16px;margin:0 0 16px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:40px}
+th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute);border-top:0}
+.src{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px;padding-bottom:40px}
+.src h3{font-size:20px;margin-bottom:8px}
+.src ul{margin:0;padding-left:18px}.src li{margin:4px 0}
+.status{font-size:14px;color:var(--mute)}
+.empty{padding:30px 0;color:var(--mute)}
+pre{background:var(--soft);padding:14px;border-radius:8px;overflow-x:auto;font-size:14px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding-block:20px}
+#load{padding:60px 20px;text-align:center;color:var(--mute)}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.field{padding:28px 20px}.chart{padding:24px 20px}.bars{min-height:140px}}
+@media(max-width:600px){.figs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.det{padding-left:4px}.row>button{grid-template-columns:minmax(0,1fr) auto}.rk{display:none}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.row>button:hover .id{text-decoration:underline}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap"><b>Threat intel portal</b><span id="upd">Loading the latest snapshot…</span></div></header>
+<div id="load">Loading vulnerability data…</div>
+<main id="app" hidden>
+<section class="hero">
+  <div class="field">
+    <small>Hottest vulnerability right now</small>
+    <h1 id="topt"></h1>
+    <p id="topd"></p>
+    <div class="tags" id="topg"></div>
+    <div class="figs" id="figs"></div>
+  </div>
+  <div class="chart">
+    <h2>New CVEs published per day</h2>
+    <p id="chp"></p>
+    <div class="bars" id="bars"></div>
+    <div class="axis" id="axis"></div>
+  </div>
+</section>
+<nav><div class="wrap" id="tabs">
+  <a href="#trending">Trending now</a><a href="#kev">Exploited (KEV)</a><a href="#pocs">New GitHub PoCs</a><a href="#latest">Latest CVEs</a><a href="#sources">Sources</a>
+</div></nav>
+<div class="wrap">
+  <div class="tools" id="tools">
+    <input type="search" id="q" placeholder="Search CVE, vendor, product or keyword" aria-label="Search">
+    <select id="sev" aria-label="Minimum CVSS"><option value="0">Any CVSS</option><option value="7">CVSS 7+</option><option value="9">CVSS 9+</option></select>
+    <label class="chk"><input type="checkbox" id="exp"> Exploited only</label>
+    <span class="count" id="cnt"></span>
+  </div>
+  <div id="view"></div>
+</div>
+</main>
+<footer><div class="wrap">Data: CISA KEV, CVE List V5 with CISA ADP enrichment, nomi-sec/PoC-in-GitHub. Scores are a ranking aid, not a risk rating. Never run a PoC from GitHub outside an isolated lab.</div></footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^https?:\/\//i.test(u||'')?esc(u):'#';
+let D,view='trending';
+const ago=t=>{if(!t)return'';const m=(Date.now()-new Date(t))/6e4;return m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+const fmtD=t=>t?new Date(t.length===10?t+'T12:00:00':t).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
+const prod=c=>[c.vendor,c.product].filter(x=>x&&x!=='n/a').join(' ');
+const name=c=>c.title||prod(c)||c.id;
+function tags(c){const t=[];
+  if(c.kev)t.push('<span class="tag k">CISA KEV</span>');
+  if(c.ssvc_exploitation==='active')t.push('<span class="tag x">Exploited in the wild</span>');
+  else if(c.ssvc_exploitation==='poc')t.push('<span class="tag">Public PoC (CISA)</span>');
+  if(c.pocs)t.push(`<span class="tag m">${c.pocs} GitHub PoC${c.pocs>1?'s':''}</span>`);
+  if(c.ssvc_automatable==='yes')t.push('<span class="tag">Automatable</span>');
+  if(c.epss!=null)t.push(`<span class="tag">EPSS ${(c.epss*100).toFixed(1)}%</span>`);
+  if(c.news)t.push(`<span class="tag">${c.news} news</span>`);
+  if(c.cwe?.length)t.push(`<span class="tag">${esc(c.cwe[0])}</span>`);
+  return t.join('')}
+function match(c){const q=$('q').value.trim().toLowerCase(),s=+$('sev').value,e=$('exp').checked;
+  if(s&&(c.cvss||0)<s)return false;
+  if(e&&!(c.kev||c.ssvc_exploitation==='active'))return false;
+  return !q||[c.id,c.vendor,c.product,c.title,c.desc,(c.cwe||[]).join(' ')].join(' ').toLowerCase().includes(q)}
+function row(c,i,max){const pocs=D.pocs.filter(p=>p.cve===c.id).slice(0,6);
+  return `<li class="row" data-id="${esc(c.id)}"><button aria-expanded="false">
+  <span class="rk">${i+1}</span>
+  <span><span class="id">${esc(c.id)}</span> <span class="prod">${esc(prod(c))}</span><span class="ttl">${esc(c.title||c.desc.slice(0,140))}</span><span class="tags">${tags(c)}</span></span>
+  <span class="cv">${c.cvss??'–'}<small>${esc(c.severity?'CVSS '+c.severity.toLowerCase():'no CVSS yet')}</small>${max?`<span class="meter" title="Trend score ${c.score}"><i style="width:${Math.min(100,c.score/max*100)}%"></i></span>`:''}</span>
+  </button><div class="det">
+  <p>${esc(c.desc)}</p>
+  ${c.why?.length?`<p><b>Why it ranks:</b> ${esc(c.why.join(', '))}.</p>`:''}
+  <p class="status">Published ${esc(fmtD(c.published))}${c.assigner?' by '+esc(c.assigner):''}${c.ssvc_technical_impact?' · technical impact: '+esc(c.ssvc_technical_impact):''}</p>
+  ${pocs.length?'<p><b>Newest PoC repos</b> (unverified, may be fake or malicious):</p><ul>'+pocs.map(p=>`<li><a href="${safe(p.url)}" rel="noopener">${esc(p.repo)}</a> · ${p.stars}★ · ${esc(ago(p.created))}</li>`).join('')+'</ul>':''}
+  <div class="links"><a href="https://nvd.nist.gov/vuln/detail/${esc(c.id)}" rel="noopener">NVD</a><a href="https://www.cve.org/CVERecord?id=${esc(c.id)}" rel="noopener">CVE.org</a><a href="https://www.first.org/epss/data_stats?cve=${esc(c.id)}" rel="noopener">EPSS</a><a href="https://github.com/search?q=${esc(c.id)}&type=repositories&s=updated" rel="noopener">GitHub search</a><a href="https://www.google.com/search?q=${esc(c.id)}+exploit&tbm=nws" rel="noopener">News search</a>${(c.refs||[]).map(r=>`<a href="${safe(r)}" rel="noopener">${esc((r.match(/\/\/([^/]+)/)||[])[1]||'Advisory')}</a>`).join('')}</div>
+  </div></li>`}
+function cveList(ids,ranked){const cs=ids.map(i=>D.cves[i]).filter(Boolean).filter(match);const max=ranked?Math.max(...cs.map(c=>c.score),1):0;
+  $('cnt').textContent=cs.length+' shown';
+  return cs.length?`<ul class="list">${cs.map((c,i)=>row(c,i,max)).join('')}</ul>`:'<p class="empty">Nothing matches these filters.</p>'}
+const views={
+  trending:()=>`<p class="status" style="margin:0 0 10px">Ranked by exploitation signals: KEV additions in the last 14 days, CISA exploitation flags, new GitHub PoCs, CVSS and recency. Tap a row for details.</p>`+cveList(D.trending,true),
+  latest:()=>`<p class="status" style="margin:0 0 10px">High and critical CVEs published in the last ${D.window.new_cve_days} days, newest first.</p>`+cveList(D.latest),
+  kev(){const r=D.kev.filter(k=>{const c=D.cves[k.cveID]||{id:k.cveID,desc:k.shortDescription,vendor:k.vendorProject,product:k.product,title:k.vulnerabilityName,kev:true};return match(c)});
+    $('cnt').textContent=r.length+' shown';
+    return `<p class="status" style="margin:0 0 10px">Added to the CISA Known Exploited Vulnerabilities catalog in the last ${D.window.kev_days} days. US federal agencies must patch these by the due date.</p><table class="stack"><thead><tr><th>Added</th><th>CVE</th><th>Vendor and product</th><th>Vulnerability</th><th>Ransomware</th><th>Due</th></tr></thead><tbody>${r.map(k=>`<tr><td>${esc(fmtD(k.dateAdded))}</td><td><a href="https://nvd.nist.gov/vuln/detail/${esc(k.cveID)}" rel="noopener"><b>${esc(k.cveID)}</b></a></td><td>${esc(k.vendorProject+' '+k.product)}</td><td>${esc(k.vulnerabilityName)}</td><td>${k.knownRansomwareCampaignUse==='Known'?'<span class="tag x">Known</span>':'Unknown'}</td><td>${esc(fmtD(k.dueDate))}</td></tr>`).join('')}</tbody></table>`},
+  pocs(){const q=$('q').value.trim().toLowerCase();const r=D.pocs.filter(p=>{const c=D.cves[p.cve]||{id:p.cve,desc:''};return match(c)||(!+$('sev').value&&!$('exp').checked&&q&&(p.repo+' '+p.desc).toLowerCase().includes(q))});
+    $('cnt').textContent=r.length+' shown';
+    return `<div class="warn"><b>Treat every PoC repo as hostile until you have read the code.</b> Fake exploits that install malware are common, especially for CVEs in the news. A CVE with dozens of brand new repos is a sign of hype, not proof the exploit works.</div><table class="stack"><thead><tr><th>Created</th><th>CVE</th><th>Repository</th><th>Stars</th><th>Description</th></tr></thead><tbody>${r.map(p=>{const c=D.cves[p.cve];return `<tr><td>${esc(ago(p.created))}</td><td><b>${esc(p.cve)}</b>${c?.cvss?' · '+c.cvss:''}${c?.kev?' <span class="tag k">KEV</span>':''}</td><td><a href="${safe(p.url)}" rel="noopener">${esc(p.repo)}</a></td><td>${p.stars}</td><td>${esc(p.desc)}</td></tr>`}).join('')}</tbody></table>`},
+  sources(){$('cnt').textContent='';const E=D.errors||{};const st=k=>E[k]?'<span class="tag x">not in this snapshot</span>':'<span class="tag m">loaded</span>';
+    return `<h2 style="font-size:28px;margin:4px 0 8px">Where the fast news comes from</h2><p style="max-width:70ch;margin:0 0 22px">Bugs like Log4Shell or React2Shell spread in hours because a small set of sources reports them first. This portal pulls the machine-readable ones together; follow the rest directly.</p>
+    <div class="src">
+    <div><h3>Official feeds</h3><ul><li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener">CISA KEV catalog</a> ${st('kev')}</li><li><a href="https://github.com/CVEProject/cvelistV5" rel="noopener">CVE List V5</a> (new CVEs every few minutes) ${st('cvelist')}</li><li><a href="https://github.com/cisagov/vulnrichment" rel="noopener">CISA vulnrichment</a> exploitation flags ${st('cvelist')}</li><li><a href="https://www.first.org/epss/" rel="noopener">FIRST EPSS</a> ${st('epss')}</li><li><a href="https://nvd.nist.gov/vuln/search" rel="noopener">NVD</a></li><li><a href="https://msrc.microsoft.com/update-guide" rel="noopener">Microsoft</a>, <a href="https://www.oracle.com/security-alerts/" rel="noopener">Oracle</a>, <a href="https://www.fortiguard.com/psirt" rel="noopener">Fortinet</a>, <a href="https://sec.cloudapps.cisco.com/security/center/publicationListing.x" rel="noopener">Cisco</a> advisories</li></ul></div>
+    <div><h3>Researchers who post first</h3><ul><li><a href="https://labs.watchtowr.com/" rel="noopener">watchTowr Labs</a></li><li><a href="https://www.rapid7.com/blog/" rel="noopener">Rapid7</a> and <a href="https://attackerkb.com/" rel="noopener">AttackerKB</a></li><li><a href="https://horizon3.ai/attack-research/" rel="noopener">Horizon3.ai</a></li><li><a href="https://projectdiscovery.io/blog" rel="noopener">ProjectDiscovery</a> and new <a href="https://github.com/projectdiscovery/nuclei-templates/commits/main" rel="noopener">nuclei templates</a></li><li><a href="https://viz.greynoise.io/trends" rel="noopener">GreyNoise trends</a> (mass scanning starts)</li><li><a href="https://www.shadowserver.org/" rel="noopener">Shadowserver</a></li></ul></div>
+    <div><h3>News and chatter</h3><ul><li><a href="https://www.bleepingcomputer.com/" rel="noopener">BleepingComputer</a> ${st('news')}</li><li><a href="https://thehackernews.com/" rel="noopener">The Hacker News</a></li><li><a href="https://www.securityweek.com/" rel="noopener">SecurityWeek</a></li><li><a href="https://www.reddit.com/r/netsec/" rel="noopener">r/netsec</a> and <a href="https://news.ycombinator.com/" rel="noopener">Hacker News</a></li><li><a href="https://cvecrowd.com/" rel="noopener">CVEcrowd</a> (CVEs ranked by social mentions)</li></ul></div>
+    <div><h3>GitHub</h3><ul><li><a href="https://github.com/nomi-sec/PoC-in-GitHub" rel="noopener">PoC-in-GitHub</a> ${st('poc')}</li><li><a href="https://github.com/trickest/cve" rel="noopener">trickest/cve</a></li><li><a href="https://github.com/search?q=CVE-${new Date().getFullYear()}&type=repositories&s=updated" rel="noopener">Newest CVE repos</a></li></ul></div>
+    </div>
+    ${D.news?.length?'<h3>Latest headlines</h3><ul>'+D.news.slice(0,40).map(n=>`<li><a href="${safe(n.url)}" rel="noopener">${esc(n.title)}</a> · ${esc(n.source)} · ${esc(ago(n.time))}</li>`).join('')+'</ul>':''}
+    <h3 style="margin-top:10px">Snapshot</h3><p class="status">Generated ${esc(new Date(D.generated).toLocaleString())}. Sources marked "not in this snapshot" were unreachable from where the collector ran; run <code>collector.py</code> on a machine or GitHub Action with open internet to include EPSS and news.</p>`}
+};
+function render(){view=views[location.hash.slice(1)]?location.hash.slice(1):'trending';
+  for(const a of $('tabs').children)a.toggleAttribute('aria-current',a.hash==='#'+view);
+  $('tools').hidden=view==='sources';
+  $('view').innerHTML=views[view]()}
+function hero(){const s=D.stats,c=D.cves[D.trending[0]];
+  $('upd').textContent='Snapshot '+ago(D.generated)+' · '+new Date(D.generated).toLocaleString();
+  if(c){$('topt').textContent=`${c.id}: ${name(c)}`;$('topd').textContent=c.desc.slice(0,260)+(c.desc.length>260?'…':'');$('topg').innerHTML=tags(c)}
+  const f=[[s.kev_14d,'added to CISA KEV in 14 days'],[s.new_critical,`critical CVEs in ${D.window.new_cve_days} days (of ${s.new_cves.toLocaleString()} new)`],[s.poc_repos,`new GitHub PoC repos in ${D.window.poc_days} days`]];
+  $('figs').innerHTML=f.map(([n,l])=>`<div><span class="big">${esc(n)}</span><span>${esc(l)}</span></div>`).join('');
+  const d=s.daily_new.slice(0,-1),mx=Math.max(...d.map(x=>x[1]),1),avg=Math.round(d.reduce((a,x)=>a+x[1],0)/d.length);
+  $('chp').textContent=`About ${avg.toLocaleString()} a day over the last ${d.length} days. Nobody can read them all, which is why the ranking below matters.`;
+  $('bars').innerHTML=d.map(([t,n])=>`<i style="height:${n/mx*100}%" title="${esc(fmtD(t))}: ${n} new CVEs"></i>`).join('');
+  $('axis').innerHTML=`<span>${esc(fmtD(d[0]?.[0]))}</span><span>peak ${mx.toLocaleString()}</span><span>${esc(fmtD(d.at(-1)?.[0]))}</span>`}
+$('view').addEventListener('click',e=>{const b=e.target.closest('.row>button');if(!b)return;const r=b.parentElement;r.classList.toggle('open');b.setAttribute('aria-expanded',r.classList.contains('open'))});
+for(const i of['q','sev','exp'])$(i).addEventListener('input',render);
+addEventListener('hashchange',render);
+addEventListener('claude:export',e=>{if(!D)return;const sel=document.querySelector('.list,table');if(!sel)return;
+  e.detail.setRows(view==='kev'?'#view table':view==='pocs'?'#view table':'#view .list',view==='kev'?D.kev.map(k=>({CVE:k.cveID,Added:k.dateAdded,Vendor:k.vendorProject,Product:k.product,Name:k.vulnerabilityName,Due:k.dueDate})):view==='pocs'?D.pocs.map(p=>({CVE:p.cve,Repo:p.repo,URL:p.url,Stars:p.stars,Created:p.created})):(view==='latest'?D.latest:D.trending).map(i=>D.cves[i]).map(c=>({CVE:c.id,Product:prod(c),Title:c.title||'',CVSS:c.cvss??'',KEV:c.kev?'yes':'',Exploitation:c.ssvc_exploitation||'',PoCs:c.pocs,Why:(c.why||[]).join('; '),Description:c.desc})))});
+fetch('data.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{D=d;$('load').remove();$('app').hidden=false;hero();render()}).catch(e=>{$('load').textContent='Could not load data.json ('+e.message+').'});
+}
+</script>
+</body>
+</html>
